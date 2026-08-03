@@ -1,0 +1,469 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cazador de Clientes — Ruta de Prospección</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0F2027;
+    --panel: #17313B;
+    --panel-2: #1E3D48;
+    --paper: #F2E9D8;
+    --paper-line: #D8CBAE;
+    --coral: #FF6B4A;
+    --muted: #9FB4BB;
+    --text-light: #EFE6D8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: var(--ink);
+    background-image: radial-gradient(circle at 15% 0%, #163038 0%, #0F2027 55%);
+    color: var(--text-light);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  .display { font-family: 'Space Grotesk', sans-serif; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .title { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .addbtn { background: var(--coral); color: #1a0f0a; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: transform 0.15s ease, filter 0.15s ease; font-family: 'Inter', sans-serif; }
+  .addbtn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .stat { background: var(--panel); border: 1px solid #24444F; border-radius: 10px; padding: 10px 14px; min-width: 100px; }
+  .stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .search { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid #24444F; border-radius: 10px; padding: 9px 12px; }
+  .search input { background: transparent; border: none; outline: none; color: var(--text-light); font-size: 14px; width: 100%; font-family: 'Inter', sans-serif; }
+  .search input::placeholder { color: var(--muted); }
+  .search svg { flex-shrink: 0; }
+
+  select.selectbox { background: var(--panel); border: 1px solid #24444F; color: var(--text-light); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-family: 'Inter', sans-serif; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; border: 1px solid #24444F; background: var(--panel); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+  .chip.active { background: var(--panel-2); color: var(--text-light); border-color: var(--coral); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+
+  .card { background: var(--paper); color: #241a10; border-radius: 4px 12px 12px 4px; position: relative; padding: 16px 16px 14px 18px; border-left: 4px dashed var(--paper-line); box-shadow: 0 6px 18px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 10px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cat-badge { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .card-name { font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; font-weight: 700; line-height: 1.25; }
+  .card-addr { font-size: 12.5px; color: #5b4c38; display: flex; gap: 5px; align-items: flex-start; }
+  .rating { font-size: 12px; color: #8a6d1f; display: flex; align-items: center; gap: 4px; font-family: 'IBM Plex Mono', monospace; }
+
+  .stamp { font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 5px; border: 2px solid; transform: rotate(-4deg); white-space: nowrap; }
+
+  .verificado { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: #3f7a4a; font-weight: 600; }
+
+  .actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .action-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; border: none; cursor: pointer; text-decoration: none; font-family: 'Inter', sans-serif; }
+  .wa { background: #2FA75A; color: white; }
+  .call { background: #24444F; color: var(--text-light); }
+  .action-btn.disabled { opacity: 0.35; pointer-events: none; }
+
+  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+  .estado-select { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; border-radius: 6px; padding: 5px 8px; border: 1px solid #cabb98; background: #fbf6ea; color: #241a10; }
+  .icon-btn { background: transparent; border: none; color: #6b5b41; cursor: pointer; padding: 4px; display: flex; }
+  .icon-btn:hover { color: #241a10; }
+
+  .notes { font-size: 12px; color: #6b5b41; font-style: italic; border-top: 1px dashed var(--paper-line); padding-top: 8px; }
+
+  .empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(10,20,24,0.72); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--panel); border: 1px solid #2b4c57; border-radius: 14px; width: 100%; max-width: 420px; padding: 22px; max-height: 88vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .field input, .field select, .field textarea { width: 100%; background: var(--ink); border: 1px solid #2b4c57; color: var(--text-light); border-radius: 8px; padding: 9px 10px; font-size: 13.5px; font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box; }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .modal-buttons { display: flex; gap: 10px; margin-top: 18px; }
+  .btn-primary { flex: 1; background: var(--coral); color: #1a0f0a; border: none; padding: 10px; border-radius: 9px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .btn-danger { background: transparent; border: 1px solid #6b3230; color: #e08782; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; display:flex; align-items:center; }
+  .btn-close { background: transparent; border: none; color: var(--muted); cursor: pointer; }
+
+  @media (max-width: 480px) {
+    .header { flex-direction: column; }
+    .addbtn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <div class="title display">🧭 Cazador de Clientes</div>
+      <div class="subtitle">Ruta de prospección — negocios en toda Colombia</div>
+    </div>
+    <button class="addbtn" id="openAddBtn">＋ Agregar prospecto</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9FB4BB" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" placeholder="Buscar por nombre o dirección..." />
+    </div>
+    <select class="selectbox" id="estadoFilter">
+      <option value="todos">Todos los estados</option>
+    </select>
+    <select class="selectbox" id="ciudadFilter">
+      <option value="todas">Todas las ciudades</option>
+    </select>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Nuevo prospecto</div>
+      <button class="btn-close" id="closeModalBtn">✕</button>
+    </div>
+
+    <div class="field">
+      <label>Nombre del negocio</label>
+      <input id="f-nombre" placeholder="Ej: Panadería Los Alpes" />
+    </div>
+    <div class="field">
+      <label>Sector</label>
+      <select id="f-categoria"></select>
+    </div>
+    <div class="field">
+      <label>Dirección</label>
+      <input id="f-direccion" placeholder="Calle, barrio" />
+    </div>
+    <div class="field">
+      <label>Ciudad</label>
+      <input id="f-ciudad" placeholder="Ej: Barranquilla" />
+    </div>
+    <div class="field">
+      <label>Teléfono / WhatsApp</label>
+      <input id="f-telefono" placeholder="+57 300 0000000" />
+    </div>
+    <div class="field">
+      <label>Estado</label>
+      <select id="f-estado"></select>
+    </div>
+    <div class="field">
+      <label>Notas</label>
+      <textarea id="f-notas" placeholder="Detalles de la visita, qué le interesa, cuándo volver..."></textarea>
+    </div>
+
+    <div class="modal-buttons">
+      <button class="btn-danger" id="deleteBtn" style="display:none;">🗑</button>
+      <button class="btn-primary" id="saveBtn">Agregar a la ruta</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* Datos de referencia                                                  */
+/* ------------------------------------------------------------------ */
+const CATEGORIAS = {
+  comida:    { label: 'Comida a domicilio',   icon: '🍔', color: '#FF6B4A' },
+  belleza:   { label: 'Peluquería / Belleza', icon: '✂️', color: '#D08FD1' },
+  panaderia: { label: 'Panadería',            icon: '🥖', color: '#E0A64A' },
+  tienda:    { label: 'Tienda / Minimercado', icon: '🏪', color: '#8FBF6B' },
+  gimnasio:  { label: 'Gimnasio',             icon: '🏋️', color: '#5AB0C4' },
+  otro:      { label: 'Otro',                 icon: '🏷️', color: '#9AA3AD' },
+};
+
+const ESTADOS = {
+  nuevo:         { label: 'Nuevo',         color: '#9AA3AD' },
+  contactado:    { label: 'Contactado',    color: '#E0A64A' },
+  interesado:    { label: 'Interesado',    color: '#5AB0C4' },
+  cliente:       { label: 'Cliente',       color: '#8FBF6B' },
+  no_interesado: { label: 'No interesado', color: '#C25450' },
+};
+
+const SEED = [
+  { id: 's1', nombre: 'Topping Burgers Santa Marta', categoria: 'comida', direccion: 'Cl. 19 #3-9, Comuna 2', ciudad: 'Santa Marta', telefono: '+57 301 7818368', rating: 4.9, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's2', nombre: 'Comidas Rápidas SU SABOR', categoria: 'comida', direccion: 'Cl. 35 #16-24, Comuna 1', ciudad: 'Santa Marta', telefono: '+57 300 7455316', rating: 4.2, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's3', nombre: 'La Muzzería', categoria: 'comida', direccion: 'Cra. 3 #16-02, Comuna 2', ciudad: 'Santa Marta', telefono: '+57 314 7720146', rating: 4.6, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's4', nombre: 'El Punto del Sabor Tejarres', categoria: 'comida', direccion: 'Manzana D, Casa 1', ciudad: 'Santa Marta', telefono: '+57 300 6648030', rating: 4.7, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's5', nombre: 'Artesanal Restobar', categoria: 'comida', direccion: 'Cl. 18 #2-72, Comuna 2', ciudad: 'Santa Marta', telefono: '+57 313 5346382', rating: 4.8, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's6', nombre: 'La Fantástica Peluquería Barbería y Spa', categoria: 'belleza', direccion: 'Cra. 2 #18-17, Comuna 2', ciudad: 'Santa Marta', telefono: '+57 300 5008983', rating: 4.9, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's7', nombre: 'Herman Restrepo Peluquería - Spa', categoria: 'belleza', direccion: 'Cl. 24a #2A-152, Comuna 2', ciudad: 'Santa Marta', telefono: '+57 302 4345349', rating: 4.4, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's8', nombre: 'Suéltate los Rizos', categoria: 'belleza', direccion: 'Urb. Villa del Mar, Mz E #23, Comuna 1', ciudad: 'Santa Marta', telefono: '+57 301 2010603', rating: 4.9, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's9', nombre: 'Divina Vanidad', categoria: 'belleza', direccion: 'Cl 29D #13-1, Comuna 2', ciudad: 'Santa Marta', telefono: '+57 301 5258650', rating: 4.4, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's10', nombre: 'Jean Master Barber', categoria: 'belleza', direccion: 'Centro Histórico, Cra. 2, Comuna 2', ciudad: 'Santa Marta', telefono: '', rating: 5.0, estado: 'nuevo', notas: 'Sin teléfono público, visitar en persona.', verificado: true },
+  { id: 's11', nombre: 'La Panetteria', categoria: 'panaderia', direccion: 'Cl. 22 #15-95, Comuna 4', ciudad: 'Santa Marta', telefono: '+57 317 7545152', rating: 4.6, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's12', nombre: 'Panadería Zapatoca Santa Marta', categoria: 'panaderia', direccion: 'Cl. 44B #24-26', ciudad: 'Santa Marta', telefono: '+57 315 5760096', rating: 4.4, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's13', nombre: 'Panadería Pan Caliente', categoria: 'panaderia', direccion: 'Av. El Libertador #19-31, Comuna 4', ciudad: 'Santa Marta', telefono: '+57 605 4201205', rating: 4.4, estado: 'nuevo', notas: 'Abierto 24 horas.', verificado: true },
+  { id: 's14', nombre: 'Megatiendas - Sede Mercado', categoria: 'tienda', direccion: 'Cl. 12 #8-100, Comuna 3', ciudad: 'Santa Marta', telefono: '+57 310 7328645', rating: 4.3, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's15', nombre: 'Distribuciones Santa Marta SAS', categoria: 'tienda', direccion: 'Cra. 10 #9a-36, Comuna 3', ciudad: 'Santa Marta', telefono: '+57 605 4200068', rating: 4.8, estado: 'nuevo', notas: 'Distribuidora — posible volumen alto.', verificado: true },
+  { id: 's16', nombre: 'Alextrainer Santa Marta', categoria: 'gimnasio', direccion: 'Cl. 29 #19d-144, Comuna 4', ciudad: 'Santa Marta', telefono: '+57 300 7589877', rating: 4.8, estado: 'nuevo', notas: '', verificado: true },
+  { id: 's17', nombre: 'LEVEL fit60 Gym', categoria: 'gimnasio', direccion: 'Av. El Libertador #33a', ciudad: 'Santa Marta', telefono: '+57 320 8552620', rating: 4.9, estado: 'nuevo', notas: '', verificado: true },
+];
+
+const STORAGE_KEY = 'cazador_de_clientes_leads_v1';
+
+/* ------------------------------------------------------------------ */
+/* Estado                                                               */
+/* ------------------------------------------------------------------ */
+let leads = [];
+let catFilter = 'todas';
+let estadoFilter = 'todos';
+let ciudadFilter = 'todas';
+let query = '';
+let editingId = null;
+
+function loadLeads() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { leads = JSON.parse(raw); return; }
+  } catch (e) { /* noop */ }
+  leads = SEED;
+  saveLeads();
+}
+function saveLeads() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leads)); }
+  catch (e) { console.error('No se pudo guardar', e); }
+}
+
+function waLink(phone) {
+  const digits = (phone || '').replace(/[^\d]/g, '');
+  return digits ? `https://wa.me/${digits}` : null;
+}
+function telLink(phone) {
+  return phone ? `tel:${phone.replace(/\s/g, '')}` : null;
+}
+function esc(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+/* ------------------------------------------------------------------ */
+/* Render                                                               */
+/* ------------------------------------------------------------------ */
+function renderStats() {
+  const byEstado = {};
+  Object.keys(ESTADOS).forEach(k => byEstado[k] = 0);
+  leads.forEach(l => { byEstado[l.estado] = (byEstado[l.estado] || 0) + 1; });
+
+  let html = `<div class="stat"><div class="stat-num mono">${leads.length}</div><div class="stat-label">En ruta</div></div>`;
+  Object.entries(ESTADOS).forEach(([k, v]) => {
+    html += `<div class="stat"><div class="stat-num mono" style="color:${v.color}">${byEstado[k] || 0}</div><div class="stat-label">${v.label}</div></div>`;
+  });
+  document.getElementById('stats').innerHTML = html;
+}
+
+function renderChips() {
+  let html = `<div class="chip ${catFilter === 'todas' ? 'active' : ''}" data-cat="todas">🧭 Todos los sectores</div>`;
+  Object.entries(CATEGORIAS).forEach(([key, cat]) => {
+    html += `<div class="chip ${catFilter === key ? 'active' : ''}" data-cat="${key}">${cat.icon} ${cat.label}</div>`;
+  });
+  const el = document.getElementById('chips');
+  el.innerHTML = html;
+  el.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => { catFilter = chip.dataset.cat; renderAll(); });
+  });
+}
+
+function renderEstadoFilterOptions() {
+  const sel = document.getElementById('estadoFilter');
+  sel.innerHTML = `<option value="todos">Todos los estados</option>` +
+    Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  sel.value = estadoFilter;
+}
+
+function renderCiudadFilterOptions() {
+  const sel = document.getElementById('ciudadFilter');
+  const ciudades = Array.from(new Set(leads.map(l => (l.ciudad || '').trim()).filter(Boolean))).sort();
+  sel.innerHTML = `<option value="todas">Todas las ciudades</option>` +
+    ciudades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = ciudades.includes(ciudadFilter) ? ciudadFilter : 'todas';
+}
+
+function estadoOptionsHtml(selected) {
+  return Object.entries(ESTADOS).map(([k, v]) =>
+    `<option value="${k}" ${k === selected ? 'selected' : ''}>${v.label}</option>`).join('');
+}
+function categoriaOptionsHtml(selected) {
+  return Object.entries(CATEGORIAS).map(([k, v]) =>
+    `<option value="${k}" ${k === selected ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('');
+}
+
+function renderGrid() {
+  const filtered = leads.filter(l => {
+    if (catFilter !== 'todas' && l.categoria !== catFilter) return false;
+    if (estadoFilter !== 'todos' && l.estado !== estadoFilter) return false;
+    if (ciudadFilter !== 'todas' && (l.ciudad || '') !== ciudadFilter) return false;
+    if (query && !`${l.nombre} ${l.direccion} ${l.ciudad || ''}`.toLowerCase().includes(query.toLowerCase())) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty">No hay prospectos con estos filtros todavía.<br>Agrega uno nuevo o ajusta la búsqueda.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(lead => {
+    const cat = CATEGORIAS[lead.categoria] || CATEGORIAS.otro;
+    const estado = ESTADOS[lead.estado] || ESTADOS.nuevo;
+    const wa = waLink(lead.telefono);
+    const call = telLink(lead.telefono);
+    return `
+      <div class="card" style="border-left-color:${cat.color}">
+        <div class="card-top">
+          <div>
+            <div class="cat-badge" style="color:${cat.color}">${cat.icon} ${cat.label}</div>
+            <div class="card-name">${esc(lead.nombre)}</div>
+          </div>
+          <div class="stamp" style="color:${estado.color};border-color:${estado.color}">${estado.label}</div>
+        </div>
+        ${(lead.direccion || lead.ciudad) ? `<div class="card-addr">📍 ${esc(lead.direccion || '')}${lead.direccion && lead.ciudad ? ' · ' : ''}${esc(lead.ciudad || '')}</div>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          ${lead.rating ? `<div class="rating">★ ${lead.rating}</div>` : '<span></span>'}
+          ${lead.verificado ? `<div class="verificado">✓ Verificado</div>` : ''}
+        </div>
+        <div class="actions">
+          <a class="action-btn wa ${wa ? '' : 'disabled'}" href="${wa || '#'}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+          <a class="action-btn call ${call ? '' : 'disabled'}" href="${call || '#'}">📞 Llamar</a>
+        </div>
+        <div class="card-footer">
+          <select class="estado-select" data-id="${lead.id}" data-role="estado-inline">
+            ${estadoOptionsHtml(lead.estado)}
+          </select>
+          <button class="icon-btn" data-id="${lead.id}" data-role="edit">✎</button>
+        </div>
+        ${lead.notas ? `<div class="notes">${esc(lead.notas)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('[data-role="estado-inline"]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const id = sel.dataset.id;
+      leads = leads.map(l => l.id === id ? { ...l, estado: sel.value } : l);
+      saveLeads();
+      renderAll();
+    });
+  });
+  grid.querySelectorAll('[data-role="edit"]').forEach(btn => {
+    btn.addEventListener('click', () => openEdit(btn.dataset.id));
+  });
+}
+
+function renderAll() {
+  renderStats();
+  renderChips();
+  renderCiudadFilterOptions();
+  renderGrid();
+}
+
+/* ------------------------------------------------------------------ */
+/* Modal                                                                */
+/* ------------------------------------------------------------------ */
+const modalBackdrop = document.getElementById('modalBackdrop');
+
+function openAdd() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Nuevo prospecto';
+  document.getElementById('f-nombre').value = '';
+  document.getElementById('f-categoria').innerHTML = categoriaOptionsHtml('otro');
+  document.getElementById('f-direccion').value = '';
+  document.getElementById('f-ciudad').value = '';
+  document.getElementById('f-telefono').value = '';
+  document.getElementById('f-estado').innerHTML = estadoOptionsHtml('nuevo');
+  document.getElementById('f-notas').value = '';
+  document.getElementById('saveBtn').textContent = 'Agregar a la ruta';
+  document.getElementById('deleteBtn').style.display = 'none';
+  modalBackdrop.classList.add('open');
+}
+
+function openEdit(id) {
+  const lead = leads.find(l => l.id === id);
+  if (!lead) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Editar prospecto';
+  document.getElementById('f-nombre').value = lead.nombre || '';
+  document.getElementById('f-categoria').innerHTML = categoriaOptionsHtml(lead.categoria);
+  document.getElementById('f-direccion').value = lead.direccion || '';
+  document.getElementById('f-ciudad').value = lead.ciudad || '';
+  document.getElementById('f-telefono').value = lead.telefono || '';
+  document.getElementById('f-estado').innerHTML = estadoOptionsHtml(lead.estado);
+  document.getElementById('f-notas').value = lead.notas || '';
+  document.getElementById('saveBtn').textContent = 'Guardar cambios';
+  document.getElementById('deleteBtn').style.display = 'flex';
+  modalBackdrop.classList.add('open');
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove('open');
+  editingId = null;
+}
+
+function saveDraft() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  if (!nombre) return;
+  const draft = {
+    nombre,
+    categoria: document.getElementById('f-categoria').value,
+    direccion: document.getElementById('f-direccion').value.trim(),
+    ciudad: document.getElementById('f-ciudad').value.trim(),
+    telefono: document.getElementById('f-telefono').value.trim(),
+    estado: document.getElementById('f-estado').value,
+    notas: document.getElementById('f-notas').value.trim(),
+  };
+  if (editingId) {
+    leads = leads.map(l => l.id === editingId ? { ...l, ...draft } : l);
+  } else {
+    leads = [{ ...draft, id: 'l' + Date.now(), verificado: false, rating: null }, ...leads];
+  }
+  saveLeads();
+  closeModal();
+  renderAll();
+}
+
+function deleteCurrent() {
+  if (!editingId) return;
+  leads = leads.filter(l => l.id !== editingId);
+  saveLeads();
+  closeModal();
+  renderAll();
+}
+
+/* ------------------------------------------------------------------ */
+/* Inicio                                                               */
+/* ------------------------------------------------------------------ */
+document.getElementById('openAddBtn').addEventListener('click', openAdd);
+document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+document.getElementById('saveBtn').addEventListener('click', saveDraft);
+document.getElementById('deleteBtn').addEventListener('click', deleteCurrent);
+document.getElementById('searchInput').addEventListener('input', (e) => { query = e.target.value; renderGrid(); });
+document.getElementById('estadoFilter').addEventListener('change', (e) => { estadoFilter = e.target.value; renderGrid(); renderStats(); });
+document.getElementById('ciudadFilter').addEventListener('change', (e) => { ciudadFilter = e.target.value; renderGrid(); });
+
+loadLeads();
+renderEstadoFilterOptions();
+renderCiudadFilterOptions();
+renderAll();
+</script>
+</body>
+</html>
